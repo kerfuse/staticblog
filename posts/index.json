@@ -1,1 +1,20 @@
-[{"slug":"hello-world","title":"Hello, world","date":"2026-12-20T09:00","category":"notes","tags":["meta"],"cover":"","desc":"The first post. Edit or delete it from the admin panel.","resources":"","links":[{"label":"GitHub Pages","url":"https://pages.github.com"}]}]
+[
+ {
+  "slug": "hello-world",
+  "title": "Hello,",
+  "date": "2026-12-20T09:00",
+  "category": "notes",
+  "tags": [
+   "meta"
+  ],
+  "cover": "",
+  "desc": "The first post. Edit or delete it from the admin panel.",
+  "resources": "",
+  "links": [
+   {
+    "label": "GitHub Pages",
+    "url": "https://pages.github.com"
+   }
+  ]
+ }
+]
