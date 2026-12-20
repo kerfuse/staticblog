@@ -1,0 +1,81 @@
+<!doctype html><html lang="en" data-theme="light" data-font="sans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>blog</title>
+<style>
+:root,[data-theme=light]{--bg:#fbfbfa;--fg:#1f2328;--muted:#5d646d;--link:#1a5fb4;--border:#c9ccd1;--surface:#f0f1f2;--focus:#b5174a;color-scheme:light}
+[data-theme=dark]{--bg:#14171b;--fg:#d9dce1;--muted:#9aa1ab;--link:#82b4ec;--border:#3a3f46;--surface:#1d2126;--focus:#f08fb0;color-scheme:dark}
+:root{--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--ui:var(--sans)}
+[data-font=mono]{--ui:var(--mono)}[data-font=serif]{--ui:var(--serif)}
+*,::before,::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 var(--ui)}
+.h,main,footer{max-width:44rem;margin-inline:auto;padding-inline:1rem}
+.h{position:sticky;top:0;z-index:20;display:flex;align-items:baseline;gap:.5rem 1rem;padding-block:.9rem;background:var(--bg);border-bottom:1px solid var(--border)}
+.pos{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu{margin-left:auto;position:relative}.menu summary{cursor:pointer}
+.mp{position:absolute;right:0;min-width:15rem;max-width:calc(100vw - 2rem);margin-top:.5rem;padding:.75rem 1rem;background:var(--bg);border:1px solid var(--border)}
+.mp ul{list-style:none;padding:0;margin:0 0 .75rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2,h3{line-height:1.25;margin:1.6em 0 .5em}h1{font-size:1.5rem;margin-top:.5em}h2{font-size:1.2rem}h3{font-size:1.05rem}
+p,ul{margin:0 0 1em}
+main{padding-block:1.5rem 3rem}
+footer{padding-block:1.5rem 2.5rem;border-top:1px solid var(--border);color:var(--muted);font-size:.9rem}
+.e{display:flex;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border)}.e h2{margin:0 0 .25rem;font-size:1.1rem}
+.cv{width:7rem;height:7rem;object-fit:cover;flex:none;border:1px solid var(--border)}
+.meta{display:flex;flex-wrap:wrap;gap:.25rem .75rem;color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
+.tag{border:1px solid var(--border);padding:0 .4em;font-size:.85rem;text-decoration:none}
+button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--border);padding:.15em .6em;cursor:pointer}button:hover{border-color:var(--fg)}
+img,video{max-width:100%;height:auto}audio{width:100%}
+code{background:var(--surface);padding:.1em .35em}pre{overflow:auto;background:var(--surface);padding:1rem}pre code{padding:0}
+blockquote{margin:0 0 1em;padding-left:1rem;border-left:3px solid var(--border);color:var(--muted)}
+.muted{color:var(--muted)}.pg{display:flex;justify-content:space-between;padding-top:1rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="h"><a href="index.html" id="t"></a><span class="pos" id="ps" aria-label="Current page"></span>
+<details class="menu"><summary>menu</summary><div class="mp"><ul><li><a href="index.html">blog</a></li></ul><p class="muted" style="margin:0">categories</p><ul id="cats"></ul><button id="th"></button> <button id="fo"></button><ul style="margin:.75rem 0 0"><li><a href="login.html">admin</a></li></ul></div></details></header>
+<main id="m">Loading…</main>
+<footer><span id="y"></span></footer>
+<script>
+const SITE='my blog',PER=10;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=document.documentElement,LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
+R.dataset.theme=LS('th')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');R.dataset.font=LS('fo')||'sans';
+const F=['sans','mono','serif'],lab=()=>{$('th').textContent='theme: '+R.dataset.theme;$('fo').textContent='font: '+R.dataset.font};lab();
+$('th').onclick=()=>{R.dataset.theme=R.dataset.theme=='dark'?'light':'dark';LS('th',R.dataset.theme);lab()};
+$('fo').onclick=()=>{R.dataset.font=F[(F.indexOf(R.dataset.font)+1)%3];LS('fo',R.dataset.font);lab()};
+$('t').textContent=SITE;$('t').style.fontWeight='bold';$('y').textContent='© '+new Date().getFullYear()+' '+SITE;
+const ok=u=>/^(https?:|\/|#|[\w.\-\/%]+$)/i.test(u);
+function inline(s){
+ s=esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,a,u)=>!ok(u)?m:/\.(mp3|ogg|wav|m4a|flac)$/i.test(u)?`<audio controls src="${u}"></audio>`:/\.(mp4|webm)$/i.test(u)?`<video controls src="${u}"></video>`:`<img alt="${a}" src="${u}">`);
+ s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>ok(u)?`<a href="${u}">${t}</a>`:m);
+ return s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')}
+function md(t){
+ const o=[],L=t.replace(/\r/g,'').split('\n');let i=0,m;
+ while(i<L.length){const l=L[i];
+  if(/^```/.test(l)){const c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;o.push('<pre><code>'+esc(c.join('\n'))+'</code></pre>');continue}
+  if(m=l.match(/^(#{1,3})\s+(.*)/)){o.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);i++;continue}
+  if(/^>\s?/.test(l)){const c=[];while(i<L.length&&/^>\s?/.test(L[i]))c.push(L[i++].replace(/^>\s?/,''));o.push('<blockquote>'+c.map(inline).join('<br>')+'</blockquote>');continue}
+  if(/^\s*[-*]\s+/.test(l)){const c=[];while(i<L.length&&/^\s*[-*]\s+/.test(L[i]))c.push('<li>'+inline(L[i++].replace(/^\s*[-*]\s+/,''))+'</li>');o.push('<ul>'+c.join('')+'</ul>');continue}
+  if(/^---+$/.test(l)){o.push('<hr>');i++;continue}
+  if(!l.trim()){i++;continue}
+  const c=[];while(i<L.length&&L[i].trim()&&!/^(```|#{1,3}\s|>|\s*[-*]\s)/.test(L[i]))c.push(L[i++]);o.push('<p>'+c.map(inline).join('<br>')+'</p>')}
+ return o.join('')}
+async function J(u,t){const r=await fetch(u+'?t='+Date.now());if(!r.ok)throw 0;return t?r.text():r.json()}
+const Q=new URLSearchParams(location.search),q=Q.get('p'),live=p=>p.date&&new Date(p.date)<=new Date(),D=p=>p.date.slice(0,10);
+const badges=p=>(p.category?`<a class="tag" href="?category=${encodeURIComponent(p.category)}">${esc(p.category)}</a>`:'')+(p.tags||[]).map(t=>`<a class="tag" href="?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join('');
+(async()=>{const m=$('m');try{
+ const all=(await J('posts/index.json')).filter(live).sort((a,b)=>b.date.localeCompare(a.date));
+ const cats=[...new Set(all.map(p=>p.category).filter(Boolean))];
+ $('cats').innerHTML=cats.map(c=>`<li><a href="?category=${encodeURIComponent(c)}">${esc(c)}</a></li>`).join('')||'<li class="muted">none yet</li>';
+ if(q&&/^[a-z0-9-]+$/.test(q)){
+  const p=all.find(x=>x.slug==q);if(!p)throw 0;
+  const t=await J('posts/'+q+'.md',1);document.title=p.title+' – '+SITE;$('ps').textContent='~/blog/'+q;
+  m.innerHTML=`<article><h1>${esc(p.title)}</h1><p class="meta"><time>${D(p)}</time>${badges(p)}</p>${p.cover&&ok(p.cover)?`<img src="${esc(p.cover)}" alt="">`:''}${md(t)}${p.resources?`<h2>Resources</h2><p>${inline(p.resources).replace(/\n/g,'<br>')}</p>`:''}${(p.links||[]).length?`<h2>Links</h2><ul>${p.links.filter(l=>ok(l.url)).map(l=>`<li><a href="${esc(l.url)}">${esc(l.label)}</a></li>`).join('')}</ul>`:''}</article><p><a href="index.html">back to the blog</a></p>`
+ }else{
+  const c=Q.get('category'),tg=Q.get('tag'),pg=Math.max(1,+Q.get('page')||1);
+  const l=all.filter(p=>(!c||p.category==c)&&(!tg||(p.tags||[]).includes(tg))),pages=Math.max(1,Math.ceil(l.length/PER));
+  document.title=SITE;$('ps').textContent='~/blog';
+  const u=n=>{const s=new URLSearchParams(Q);s.set('page',n);return '?'+s};
+  m.innerHTML='<h1>blog</h1>'+(c||tg?`<p class="muted">Filter: ${esc(c||tg)} <a href="index.html">clear</a></p>`:'')+(l.slice((pg-1)*PER,pg*PER).map(p=>`<article class="e">${p.cover&&ok(p.cover)?`<img class="cv" src="${esc(p.cover)}" alt="" loading="lazy">`:''}<div><h2><a href="?p=${p.slug}">${esc(p.title)}</a></h2><p class="meta"><time>${D(p)}</time>${badges(p)}</p>${p.desc?`<p>${esc(p.desc)}</p>`:''}</div></article>`).join('')||'<p class="muted">No posts match.</p>')+(pages>1?`<nav class="pg">${pg>1?`<a href="${u(pg-1)}">newer</a>`:'<span></span>'}<span class="muted">${pg} of ${pages}</span>${pg<pages?`<a href="${u(pg+1)}">older</a>`:'<span></span>'}</nav>`:'')}
+}catch(e){m.textContent='Could not load content.'}})();
+</script></body></html>
