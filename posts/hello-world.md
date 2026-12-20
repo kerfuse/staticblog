@@ -8,3 +8,6 @@ You can write **bold**, *italic*, `code`, [links](https://github.com) and lists:
 - Audio: `![](media/song.mp3)`
 
 > Quotes work too.
+
+
+![](media/Illustration2.png)
